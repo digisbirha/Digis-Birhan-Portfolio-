@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.isAdmin == true;
+    }
+
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'title', 'category', 'summary', 'url', 'githubUrl', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'category', 'summary', 'url', 'githubUrl', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.category is string
+        && request.resource.data.category.size() > 0
+        && request.resource.data.category.size() <= 60
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() > 0
+        && request.resource.data.summary.size() <= 280
+        && request.resource.data.url is string
+        && request.resource.data.url.matches('https://.*')
+        && request.resource.data.url.size() <= 2048
+        && request.resource.data.githubUrl is string
+        && request.resource.data.githubUrl.matches('https://github\\.com/[^/]+/[^/]+')
+        && request.resource.data.githubUrl.size() <= 2048
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{email} {
+      allow read, write: if false;
+    }
+  }
+}

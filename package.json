@@ -1,0 +1,14 @@
+{
+  "name": "novatech-synergy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Novatech Synergy portfolio platform workspace",
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint"
+  },
+  "dependencies": {
+    "firebase": "^13.5.0"
+  }
+}
