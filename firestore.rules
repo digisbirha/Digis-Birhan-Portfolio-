@@ -13,26 +13,86 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isAdmin()
         && request.resource.data.keys().hasAll([
-          'title', 'category', 'summary', 'url', 'githubUrl', 'createdAt'
+          'title', 'titleAm', 'category', 'categoryAm', 'summary', 'summaryAm',
+          'url', 'githubUrl', 'createdAt'
         ])
         && request.resource.data.keys().hasOnly([
-          'title', 'category', 'summary', 'url', 'githubUrl', 'createdAt'
+          'title', 'titleAm', 'category', 'categoryAm', 'summary', 'summaryAm',
+          'url', 'githubUrl', 'createdAt'
         ])
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 100
+        && request.resource.data.titleAm is string
+        && request.resource.data.titleAm.size() > 0
+        && request.resource.data.titleAm.size() <= 100
         && request.resource.data.category is string
         && request.resource.data.category.size() > 0
         && request.resource.data.category.size() <= 60
+        && request.resource.data.categoryAm is string
+        && request.resource.data.categoryAm.size() > 0
+        && request.resource.data.categoryAm.size() <= 60
         && request.resource.data.summary is string
         && request.resource.data.summary.size() > 0
         && request.resource.data.summary.size() <= 280
+        && request.resource.data.summaryAm is string
+        && request.resource.data.summaryAm.size() > 0
+        && request.resource.data.summaryAm.size() <= 280
         && request.resource.data.url is string
         && request.resource.data.url.matches('https://.*')
         && request.resource.data.url.size() <= 2048
         && request.resource.data.githubUrl is string
         && request.resource.data.githubUrl.matches('https://github\\.com/[^/]+/[^/]+')
         && request.resource.data.githubUrl.size() <= 2048
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{certificateId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          'title', 'titleAm', 'issuer', 'issuerAm', 'date', 'description',
+          'descriptionAm', 'fileUrl', 'storagePath', 'fileType', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'titleAm', 'issuer', 'issuerAm', 'date', 'description',
+          'descriptionAm', 'fileUrl', 'storagePath', 'fileType', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.titleAm is string
+        && request.resource.data.titleAm.size() > 0
+        && request.resource.data.titleAm.size() <= 120
+        && request.resource.data.issuer is string
+        && request.resource.data.issuer.size() > 0
+        && request.resource.data.issuer.size() <= 120
+        && request.resource.data.issuerAm is string
+        && request.resource.data.issuerAm.size() > 0
+        && request.resource.data.issuerAm.size() <= 120
+        && request.resource.data.date is string
+        && request.resource.data.date.size() <= 40
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.descriptionAm is string
+        && request.resource.data.descriptionAm.size() <= 500
+        && request.resource.data.storagePath is string
+        && request.resource.data.fileUrl is string
+        && request.resource.data.fileUrl.size() <= 2048
+        && request.resource.data.storagePath.size() <= 300
+        && request.resource.data.fileType is string
+        && (
+          (request.resource.data.fileType == ''
+            && request.resource.data.fileUrl == ''
+            && request.resource.data.storagePath == '')
+          || (request.resource.data.fileType in [
+              'image/jpeg', 'image/png', 'image/webp', 'application/pdf'
+            ]
+            && request.resource.data.fileUrl.matches('https://firebasestorage\\.googleapis\\.com/.*')
+            && request.resource.data.storagePath.matches('certificates/.*'))
+        )
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin();

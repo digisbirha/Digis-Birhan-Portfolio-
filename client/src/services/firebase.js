@@ -2,6 +2,7 @@ import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check'
 import { getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
+import { getStorage } from 'firebase/storage'
 
 const firebaseConfig = {
 	apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -83,7 +84,7 @@ export function getFirebaseServices() {
 	if (invalidKeys.length > 0) throw firebaseConfigError(invalidKeys)
 	const app = getFirebaseApp()
 	getFirebaseAppCheck()
-	return { auth: getAuth(app), db: getFirestore(app) }
+	return { auth: getAuth(app), db: getFirestore(app), storage: getStorage(app) }
 }
 
 export async function initializeFirebaseAnalytics() {
