@@ -1,0 +1,29 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(
+          /databases/(default)/documents/admins/$(request.auth.token.email)
+        )
+        && firestore.get(
+          /databases/(default)/documents/admins/$(request.auth.token.email)
+        ).data.isAdmin == true;
+    }
+
+    match /certificates/{certificateId}/{fileName} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && fileName.matches('certificate\\.(jpg|png|webp|pdf)')
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches(
+          '(image/jpeg|image/png|image/webp|application/pdf)'
+        );
+      allow update: if false;
+      allow delete: if isAdmin()
+        && fileName.matches('certificate\\.(jpg|png|webp|pdf)');
+    }
+  }
+}

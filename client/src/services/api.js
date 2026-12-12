@@ -13,7 +13,9 @@ function firebaseError(error) {
 		'permission-denied': 'Firebase denied this request. Check that the matching admins document has isAdmin set to true.',
 		'unauthenticated': 'Sign in with the configured owner account to manage projects.',
 	}
-	return new Error(messages[error.code] || error.message || 'Firebase request failed.', { cause: error })
+	const wrappedError = new Error(messages[error.code] || error.message || 'Firebase request failed.', { cause: error })
+	wrappedError.code = error.code
+	return wrappedError
 }
 
 function currentUser(auth) {
@@ -47,11 +49,17 @@ function normalizeHttpsUrl(value, label) {
 function validateProject(body) {
 	if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('Project details must be an object.')
 	const title = typeof body.title === 'string' ? body.title.trim() : ''
+	const titleAm = typeof body.titleAm === 'string' ? body.titleAm.trim() : ''
 	const category = typeof body.category === 'string' ? body.category.trim() : ''
+	const categoryAm = typeof body.categoryAm === 'string' ? body.categoryAm.trim() : ''
 	const summary = typeof body.summary === 'string' ? body.summary.trim() : ''
+	const summaryAm = typeof body.summaryAm === 'string' ? body.summaryAm.trim() : ''
 	if (!title || title.length > 100) throw new Error('Title is required and must be 100 characters or fewer.')
+	if (!titleAm || titleAm.length > 100) throw new Error('Amharic title is required and must be 100 characters or fewer.')
 	if (!category || category.length > 60) throw new Error('Category is required and must be 60 characters or fewer.')
+	if (!categoryAm || categoryAm.length > 60) throw new Error('Amharic category is required and must be 60 characters or fewer.')
 	if (!summary || summary.length > 280) throw new Error('Description is required and must be 280 characters or fewer.')
+	if (!summaryAm || summaryAm.length > 280) throw new Error('Amharic description is required and must be 280 characters or fewer.')
 
 	const deployedUrl = normalizeHttpsUrl(body.url, 'Deployed project URL')
 	const githubUrl = normalizeHttpsUrl(body.githubUrl, 'GitHub repository URL')
@@ -64,8 +72,11 @@ function validateProject(body) {
 
 	return {
 		title,
+		titleAm,
 		category,
+		categoryAm,
 		summary,
+		summaryAm,
 		url: deployedUrl.href,
 		githubUrl: `https://github.com/${repository.map(encodeURIComponent).join('/')}`,
 	}

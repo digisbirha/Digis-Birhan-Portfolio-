@@ -1,8 +1,10 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import useLanguage from '../hooks/useLanguage.js'
 
 const Dashboard = lazy(() => import('../pages/Dashboard.jsx'))
 const Contact = lazy(() => import('../pages/Contact.jsx'))
+const Certificates = lazy(() => import('../pages/Certificates.jsx'))
 const Education = lazy(() => import('../pages/Education.jsx'))
 const Experience = lazy(() => import('../pages/Experience.jsx'))
 const Overview = lazy(() => import('../pages/Overview.jsx'))
@@ -32,13 +34,16 @@ function ScrollToTop() {
 }
 
 function AppRoutes() {
+	const { t } = useLanguage()
 	return (
 		<>
 			<ScrollToTop />
-			<Suspense fallback={<main className="management-route-state" role="status">Loading page…</main>}>
+			<Suspense fallback={<main className="management-route-state" role="status">{t('page.loading')}</main>}>
 				<Routes>
 					<Route path="/" element={<Dashboard />} />
 					<Route path="/contact" element={<Contact />} />
+					<Route path="/projects/certificates" element={<Certificates />} />
+					<Route path="/certificates" element={<Navigate to="/projects/certificates" replace />} />
 					<Route path="/about" element={<Overview />} />
 					<Route path="/education" element={<Education />} />
 					<Route path="/experience" element={<Experience />} />

@@ -6,7 +6,8 @@
 2. Enable Email/Password under Firebase Authentication, create the owner account, and verify its email.
 3. Create the Cloud Firestore `(default)` database.
 4. Create `admins/{lowercase-owner-email}` with a boolean `isAdmin: true` field in Firestore, then publish `firestore.rules` in Firebase Console.
-5. Configure the frontend environment with `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, and `VITE_OWNER_EMAIL`. `VITE_FIREBASE_MEASUREMENT_ID` enables Analytics in supported browsers. The web-app settings are public configuration, not service-account credentials.
+5. Configure the frontend environment with `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`, and `VITE_OWNER_EMAIL`. `VITE_FIREBASE_MEASUREMENT_ID` enables Analytics in supported browsers. The web-app settings are public configuration, not service-account credentials.
+6. Certificate records can be added without an attachment. To upload an image or PDF, enable Firebase Storage and publish `storage.rules` as well as `firestore.rules`. Storage files are publicly readable, so only upload certificates intended for public display. Firebase may require a billing-plan change to enable Storage; check the current Firebase Console terms and costs before proceeding.
 
 ## Firebase Console setup (አማርኛ)
 
@@ -15,8 +16,16 @@
 3. **Firestore Database → Create database** ይምረጡ። `(default)` database በ**Production mode** ይፍጠሩና የሚፈልጉትን region ይምረጡ። አስቀድሞ ከተፈጠረ፣ ይህን ደረጃ ይዝለሉ።
 4. **Firestore Database → Data** ይክፈቱ። `admins` የሚባል collection ይፍጠሩ፤ Document ID `digisbirhan21@gmail.com` ያድርጉ፤ `isAdmin` የሚባል **boolean** field ከ`true` እሴት ጋር ያክሉ።
 5. **Firestore Database → Rules** ይክፈቱ። በrepository ውስጥ ያለውን `firestore.rules` ሙሉ በሙሉ ኮፒ አድርገው እዚያ ያለውን ደንብ ይተኩ፣ ከዚያ **Publish** ይጫኑ። `allow read, write: if false` አትጠቀሙ፤ የፕሮጀክቶች ዝርዝርን ይዘጋል።
-6. `client/.env.local` ውስጥ በ**Project settings → General → Your apps → Web app config** የተሰጡት ትክክለኛ የFirebase እሴቶች እንዳሉ ያረጋግጡ። `VITE_OWNER_EMAIL=digisbirhan21@gmail.com` መሆኑንም ያረጋግጡ። `VITE_FIREBASE_MEASUREMENT_ID` ለAnalytics አማራጭ ነው። የWeb API key እና App ID የምሳሌ ቦታ ይያዙ እሴቶች ከሆኑ የእውነተኛውን እሴት ይጠቀሙ።
-7. Vite እየሰራ ከሆነ terminal ላይ `Ctrl+C` ይጫኑ። ከrepository ዋና አቃፊ ይህን ያስኪዱ፦
+6. በምስል/PDF የምታስቀምጡት ሰርተፊኬት ካለ፣ **Build → Storage → Get started** ይምረጡና Cloud Storageን ያንቁ። የFirebase Console የክፍያ ዕቅድ ማሻሻል ከጠየቀ፣ ከመቀጠልዎ በፊት ወቅታዊውን ዋጋና ውሎች ያረጋግጡ። ምስል/PDF ሳያያይዙ የሰርተፊኬት ዝርዝሮችን ብቻ ማስገባት Storage አይፈልግም። በStorage የሚቀመጡ ፋይሎች ለሁሉም የሚነበቡ ስለሆኑ በይፋ ማሳየት የሚፈልጉትን ብቻ ይጫኑ።
+7. (አማራጭ) Firebase CLI ከተጫነ፣ repository ዋና አቃፊ ውስጥ ይህን በማስኬድ Firestore እና Storage ደንቦችን አንድ ላይ ያትሙ፦
+
+   ```powershell
+   npx firebase-tools@latest deploy --only firestore:rules,storage --project novatech-synergy
+   ```
+
+   ወይም በConsole ውስጥ **Firestore Database → Rules** ላይ `firestore.rules` እና **Storage → Rules** ላይ `storage.rules` ኮፒ አድርገው በተናጠል **Publish** ይጫኑ።
+8. `client/.env.local` ውስጥ በ**Project settings → General → Your apps → Web app config** የተሰጡት ትክክለኛ የFirebase እሴቶች እንዳሉ ያረጋግጡ። `VITE_OWNER_EMAIL=digisbirhan21@gmail.com` መሆኑንም ያረጋግጡ። `VITE_FIREBASE_MEASUREMENT_ID` ለAnalytics አማራጭ ነው። የWeb API key እና App ID የምሳሌ ቦታ ይያዙ እሴቶች ከሆኑ የእውነተኛውን እሴት ይጠቀሙ።
+9. Vite እየሰራ ከሆነ terminal ላይ `Ctrl+C` ይጫኑ። ከrepository ዋና አቃፊ ይህን ያስኪዱ፦
 
    ```powershell
    Set-Location .\client
